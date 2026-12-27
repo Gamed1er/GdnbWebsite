@@ -1,10 +1,9 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import getDb from '@/lib/db';
 
 export async function GET() {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const db = getDb();
   const blogRows = db.prepare('SELECT tags FROM blog_posts').all() as { tags: string }[];

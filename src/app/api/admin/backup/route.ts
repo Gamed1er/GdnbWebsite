@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import { execSync } from 'child_process';
 import path from 'path';
 import fs from 'fs';
 
 export async function GET() {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const cwd = process.cwd();
   const date = new Date().toISOString().slice(0, 10);

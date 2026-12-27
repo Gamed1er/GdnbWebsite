@@ -1,11 +1,10 @@
 // GET /api/admin/posts — 取得所有類型的貼文（合併列表，供 Dashboard 使用）
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import getDb from '@/lib/db';
 
 export async function GET() {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const db = getDb();
 

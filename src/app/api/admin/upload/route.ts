@@ -1,11 +1,10 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import fs from 'fs';
 import path from 'path';
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const url = new URL(req.url);
   const uploadType = url.searchParams.get('type') ?? 'image'; // 'image' | 'map' | 'resourcepack'

@@ -1,13 +1,12 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import getDb from '@/lib/db';
 import { notifyNewPost } from '@/lib/discord';
 
 type Params = Promise<{ id: string }>;
 
 export async function GET(_req: Request, { params }: { params: Params }) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
   const db = getDb();
   const item = db.prepare('SELECT * FROM portfolio_items WHERE id = ?').get(Number(id)) as Record<string, unknown> | undefined;
@@ -20,8 +19,7 @@ export async function GET(_req: Request, { params }: { params: Params }) {
 }
 
 export async function PUT(req: Request, { params }: { params: Params }) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
   const body = await req.json() as Record<string, unknown>;
   const db = getDb();
@@ -56,8 +54,7 @@ export async function PUT(req: Request, { params }: { params: Params }) {
 }
 
 export async function DELETE(_req: Request, { params }: { params: Params }) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   const { id } = await params;
   const db = getDb();
   db.prepare('DELETE FROM portfolio_items WHERE id = ?').run(Number(id));

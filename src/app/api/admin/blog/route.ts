@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import getDb from '@/lib/db';
 import { notifyNewPost } from '@/lib/discord';
 
@@ -13,8 +13,7 @@ function slugify(text: string): string {
 }
 
 export async function POST(req: Request) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const body = await req.json() as {
     title: string; content: string; excerpt?: string; cover_image?: string;

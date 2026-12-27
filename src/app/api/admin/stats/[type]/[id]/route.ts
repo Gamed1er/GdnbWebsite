@@ -1,12 +1,11 @@
 import { NextResponse } from 'next/server';
-import { auth } from '@/auth';
+import { isAdmin } from '@/lib/adminAuth';
 import getDb from '@/lib/db';
 
 type Params = Promise<{ type: string; id: string }>;
 
 export async function GET(_req: Request, { params }: { params: Params }) {
-  const session = await auth();
-  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  if (!(await isAdmin())) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
   const { type, id } = await params;
   const db = getDb();
