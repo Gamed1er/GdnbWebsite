@@ -10,15 +10,16 @@ export async function POST(req: Request) {
   const db = getDb();
 
   const result = db.prepare(`
-    INSERT INTO portfolio_items (title, description, cover_image, github_url, extra_links, tags, published, sort_order)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO portfolio_items (title, description, cover_image, github_url, extra_links, tags, published, sort_order, recommend_score)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     body.title, body.description,
     body.cover_image || null, body.github_url || null,
     JSON.stringify(body.extra_links ?? []),
     JSON.stringify(body.tags ?? []),
     body.published ? 1 : 0,
-    body.sort_order ?? 0
+    body.sort_order ?? 0,
+    Math.trunc(Number(body.recommend_score) || 0)
   );
 
   if (body.published) {

@@ -7,7 +7,7 @@ export function GET() {
     .prepare(
       `SELECT id, title, description, cover_image, file_path, file_size,
               datapack_path, datapack_size, resourcepack_path,
-              resourcepack_size, version, tags, downloads, created_at
+              resourcepack_size, version, tags, downloads, views, recommend_score, created_at
        FROM minecraft_maps
        WHERE published = 1
        ORDER BY sort_order ASC, created_at DESC`

@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Pencil, Trash2, Eye, Heart, Download, Plus, Newspaper, FolderKanban, Map, Eraser, DatabaseBackup, MessageSquare } from 'lucide-react';
+import { Search, Pencil, Trash2, Eye, Heart, Download, Star, Plus, Newspaper, FolderKanban, Map, Eraser, DatabaseBackup, MessageSquare } from 'lucide-react';
 
 interface Post {
   id: number;
@@ -12,6 +12,7 @@ interface Post {
   views: number;
   likes: number;
   downloads?: number;
+  recommend_score: number;
   created_at: string;
   tags: string; // JSON string
 }
@@ -228,6 +229,7 @@ export default function AdminDashboard() {
 
                 {/* Stats */}
                 <div className="flex items-center gap-4 text-xs text-gray-500 shrink-0">
+                  <span className="flex items-center gap-1" title="推薦指數"><Star size={12} />{post.recommend_score || 0}</span>
                   <span className="flex items-center gap-1"><Eye size={12} />{post.views || 0}</span>
                   {post.type !== 'minecraft' && (
                     <span className="flex items-center gap-1"><Heart size={12} />{post.likes || 0}</span>

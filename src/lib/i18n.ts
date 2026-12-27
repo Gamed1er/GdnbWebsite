@@ -20,6 +20,9 @@ export const ui = {
       downloads: '次下載',
       noResults: '找不到符合的結果',
       readMore: '閱讀更多',
+      sortLatest: '最近',
+      sortRecommended: '推薦',
+      sortPopular: '熱門',
     },
     // 部落格
     blog: {
@@ -136,6 +139,9 @@ export const ui = {
       downloads: 'downloads',
       noResults: 'No results found',
       readMore: 'Read more',
+      sortLatest: 'Latest',
+      sortRecommended: 'Recommended',
+      sortPopular: 'Popular',
     },
     blog: {
       title: 'Blog',

@@ -43,6 +43,9 @@ const migrations = [
   'ALTER TABLE blog_posts ADD COLUMN discord_notified INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE portfolio_items ADD COLUMN discord_notified INTEGER NOT NULL DEFAULT 0',
   'ALTER TABLE minecraft_maps ADD COLUMN discord_notified INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE blog_posts ADD COLUMN recommend_score INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE portfolio_items ADD COLUMN recommend_score INTEGER NOT NULL DEFAULT 0',
+  'ALTER TABLE minecraft_maps ADD COLUMN recommend_score INTEGER NOT NULL DEFAULT 0',
 ];
 for (const sql of migrations) {
   try { db.prepare(sql).run(); } catch (_) { /* 欄位已存在，忽略 */ }

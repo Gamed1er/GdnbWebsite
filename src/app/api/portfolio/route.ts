@@ -6,7 +6,7 @@ export function GET() {
   const items = db
     .prepare(
       `SELECT id, title, description, cover_image, github_url, extra_links,
-              tags, views, likes, sort_order, created_at
+              tags, views, likes, sort_order, recommend_score, created_at
        FROM portfolio_items
        WHERE published = 1
        ORDER BY sort_order ASC, created_at DESC`

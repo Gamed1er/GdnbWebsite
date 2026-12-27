@@ -5,7 +5,7 @@ export function GET() {
   const db = getDb();
   const posts = db
     .prepare(
-      `SELECT id, slug, title, excerpt, content, cover_image, tags, views, likes, created_at
+      `SELECT id, slug, title, excerpt, content, cover_image, tags, views, likes, recommend_score, created_at
        FROM blog_posts
        WHERE published = 1
        ORDER BY created_at DESC`

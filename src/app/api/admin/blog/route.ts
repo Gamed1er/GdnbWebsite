@@ -17,7 +17,7 @@ export async function POST(req: Request) {
 
   const body = await req.json() as {
     title: string; content: string; excerpt?: string; cover_image?: string;
-    tags?: string[]; published?: boolean; slug?: string;
+    tags?: string[]; published?: boolean; slug?: string; recommend_score?: number;
   };
 
   const db = getDb();
@@ -32,8 +32,8 @@ export async function POST(req: Request) {
 
   const excerpt = (body as Record<string, unknown>).description as string || body.excerpt || null;
   const result = db.prepare(`
-    INSERT INTO blog_posts (slug, title, content, excerpt, cover_image, tags, published)
-    VALUES (?, ?, ?, ?, ?, ?, ?)
+    INSERT INTO blog_posts (slug, title, content, excerpt, cover_image, tags, published, recommend_score)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
   `).run(
     finalSlug,
     body.title,
@@ -41,7 +41,8 @@ export async function POST(req: Request) {
     excerpt,
     body.cover_image || null,
     JSON.stringify(body.tags ?? []),
-    body.published ? 1 : 0
+    body.published ? 1 : 0,
+    Math.trunc(Number(body.recommend_score) || 0)
   );
 
   if (body.published) {

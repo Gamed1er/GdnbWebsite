@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Search, Download, Package } from 'lucide-react';
 import { useLang } from '@/contexts/LanguageContext';
 import { ui } from '@/lib/i18n';
+import SortTabs, { sortPosts, type SortMode } from '@/components/SortTabs';
 
 interface MinecraftMap {
   id: number;
@@ -19,6 +20,8 @@ interface MinecraftMap {
   version: string | null;
   tags: string[];
   downloads: number;
+  views: number;
+  recommend_score: number;
   created_at: string;
 }
 
@@ -37,6 +40,7 @@ export default function MinecraftPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortMode>('latest');
 
   useEffect(() => {
     fetch('/api/minecraft')
@@ -50,11 +54,11 @@ export default function MinecraftPage() {
     return Array.from(set).sort();
   }, [maps]);
 
-  const filtered = useMemo(() => maps.filter((m) => {
+  const filtered = useMemo(() => sortPosts(maps.filter((m) => {
     const matchSearch = !search || m.title.toLowerCase().includes(search.toLowerCase()) || m.excerpt.toLowerCase().includes(search.toLowerCase());
     const matchTag = !activeTag || m.tags.includes(activeTag);
     return matchSearch && matchTag;
-  }), [maps, search, activeTag]);
+  }), sort), [maps, search, activeTag, sort]);
 
   return (
     <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '3rem 1.5rem' }}>
@@ -65,17 +69,20 @@ export default function MinecraftPage() {
 
       {/* 搜尋 + 標籤 */}
       <div style={{ marginBottom: '2rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ position: 'relative', maxWidth: '400px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            type="text"
-            placeholder={t.searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px 10px 36px', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
-            onFocus={(e) => (e.target.style.borderColor = 'var(--accent-blue)')}
-            onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
-          />
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <SortTabs value={sort} onChange={setSort} />
+          <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '400px' }}>
+            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              placeholder={t.searchPlaceholder}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px 10px 36px', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
+              onFocus={(e) => (e.target.style.borderColor = 'var(--accent-blue)')}
+              onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
+            />
+          </div>
         </div>
         {allTags.length > 0 && (
           <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap', alignItems: 'center' }}>

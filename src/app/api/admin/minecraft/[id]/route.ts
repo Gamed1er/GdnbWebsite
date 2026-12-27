@@ -27,7 +27,7 @@ export async function PUT(req: Request, { params }: { params: Params }) {
       file_path = ?, file_size = ?,
       datapack_path = ?, datapack_size = ?,
       resourcepack_path = ?, resourcepack_size = ?,
-      version = ?, tags = ?, published = ?, sort_order = ?,
+      version = ?, tags = ?, published = ?, sort_order = ?, recommend_score = ?,
       updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `).run(
@@ -40,6 +40,7 @@ export async function PUT(req: Request, { params }: { params: Params }) {
     JSON.stringify(body.tags ?? []),
     body.published ? 1 : 0,
     body.sort_order ?? 0,
+    Math.trunc(Number(body.recommend_score) || 0),
     Number(id)
   );
 

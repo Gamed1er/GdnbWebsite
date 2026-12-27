@@ -23,12 +23,12 @@ export async function PUT(req: Request, { params }: { params: Params }) {
   db.prepare(`
     UPDATE blog_posts SET
       title = ?, content = ?, excerpt = ?, cover_image = ?,
-      tags = ?, published = ?, updated_at = CURRENT_TIMESTAMP
+      tags = ?, published = ?, recommend_score = ?, updated_at = CURRENT_TIMESTAMP
     WHERE id = ?
   `).run(
     body.title, body.content, excerpt,
     body.cover_image || null, JSON.stringify(body.tags ?? []),
-    body.published ? 1 : 0, Number(id)
+    body.published ? 1 : 0, Math.trunc(Number(body.recommend_score) || 0), Number(id)
   );
 
   if (body.published) {

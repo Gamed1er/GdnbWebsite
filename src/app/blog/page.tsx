@@ -6,6 +6,7 @@ import Image from 'next/image';
 import { Search, Eye, Heart } from 'lucide-react';
 import { useLang } from '@/contexts/LanguageContext';
 import { ui } from '@/lib/i18n';
+import SortTabs, { sortPosts, type SortMode } from '@/components/SortTabs';
 
 interface BlogPost {
   id: number;
@@ -16,6 +17,7 @@ interface BlogPost {
   tags: string[];
   views: number;
   likes: number;
+  recommend_score: number;
   created_at: string;
 }
 
@@ -28,6 +30,7 @@ export default function BlogPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [activeTag, setActiveTag] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortMode>('latest');
 
   useEffect(() => {
     fetch('/api/blog')
@@ -41,11 +44,11 @@ export default function BlogPage() {
     return Array.from(set).sort();
   }, [posts]);
 
-  const filtered = useMemo(() => posts.filter((p) => {
+  const filtered = useMemo(() => sortPosts(posts.filter((p) => {
     const matchSearch = !search || p.title.toLowerCase().includes(search.toLowerCase()) || p.excerpt.toLowerCase().includes(search.toLowerCase());
     const matchTag = !activeTag || p.tags.includes(activeTag);
     return matchSearch && matchTag;
-  }), [posts, search, activeTag]);
+  }), sort), [posts, search, activeTag, sort]);
 
   return (
     <div style={{ maxWidth: '860px', margin: '0 auto', padding: '3rem 1.5rem' }}>
@@ -56,17 +59,20 @@ export default function BlogPage() {
 
       {/* 搜尋 */}
       <div style={{ marginBottom: '1.5rem', display: 'flex', flexDirection: 'column', gap: '0.75rem' }}>
-        <div style={{ position: 'relative', maxWidth: '400px' }}>
-          <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
-          <input
-            type="text"
-            placeholder={t.searchPlaceholder}
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            style={{ width: '100%', padding: '10px 12px 10px 36px', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
-            onFocus={(e) => (e.target.style.borderColor = 'var(--accent-blue)')}
-            onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
-          />
+        <div style={{ display: 'flex', gap: '0.75rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <SortTabs value={sort} onChange={setSort} />
+          <div style={{ position: 'relative', flex: '1 1 260px', maxWidth: '400px' }}>
+            <Search size={16} style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              placeholder={t.searchPlaceholder}
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              style={{ width: '100%', padding: '10px 12px 10px 36px', background: 'var(--bg-card)', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--text-primary)', fontSize: '0.9rem', outline: 'none' }}
+              onFocus={(e) => (e.target.style.borderColor = 'var(--accent-blue)')}
+              onBlur={(e) => (e.target.style.borderColor = 'var(--border)')}
+            />
+          </div>
         </div>
 
         {/* 標籤 */}

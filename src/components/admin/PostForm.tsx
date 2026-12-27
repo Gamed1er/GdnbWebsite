@@ -22,6 +22,7 @@ interface FormState {
   cover_image: string;
   tags: string[];
   published: boolean;
+  recommend_score: number;
   // Blog
   // Portfolio
   github_url: string;
@@ -60,6 +61,7 @@ export default function PostForm({ postType, initialData, isEdit }: Props) {
     cover_image: '',
     tags: [],
     published: true,
+    recommend_score: 0,
     github_url: '',
     extra_links: [],
     file_path: '',
@@ -471,6 +473,21 @@ export default function PostForm({ postType, initialData, isEdit }: Props) {
           </div>
         </div>
       )}
+
+      {/* Recommend score */}
+      <div>
+        <label className="block text-sm font-medium text-gray-300 mb-2">
+          推薦指數
+          <span className="text-gray-500 font-normal ml-2 text-xs">數字越大，在「推薦」排序中越前面</span>
+        </label>
+        <input
+          type="number"
+          step={1}
+          value={form.recommend_score}
+          onChange={e => set('recommend_score', e.target.value === '' ? 0 : Math.trunc(Number(e.target.value)))}
+          className="w-32 bg-gray-800 border border-gray-700 rounded-xl px-4 py-2.5 text-white placeholder-gray-500 focus:outline-none focus:border-blue-500 text-sm"
+        />
+      </div>
 
       {/* Published toggle */}
       <div className="flex items-center gap-3">
